@@ -1,0 +1,5 @@
+moderngl>=5.10
+numpy>=1.26
+Pillow>=10.0
+imageio>=2.33
+pyrr>=0.10.3

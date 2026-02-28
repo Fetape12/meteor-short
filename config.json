@@ -1,0 +1,50 @@
+{
+  "output_dir": "output/frames",
+  "width": 3840,
+  "height": 2160,
+  "fps": 24,
+  "duration_seconds": 12,
+  "earth": {
+    "radius": 1.0,
+    "subdivisions": 5,
+    "axial_tilt_deg": 23.4,
+    "cloud_rotation_speed": 0.002
+  },
+  "sun": {
+    "direction": [0.7, 0.3, 0.6]
+  },
+  "camera": {
+    "start_distance": 3.5,
+    "end_distance": 2.8,
+    "orbit_speed_deg_per_sec": 8.0,
+    "handheld_strength": 0.0008,
+    "fov_deg": 45.0
+  },
+  "meteor": {
+    "start_pos": [3.0, 2.0, 1.5],
+    "end_pos": [0.12, 0.85, 0.52],
+    "entry_frame": 60,
+    "impact_frame": 215,
+    "mass_scale": 0.05,
+    "glow_max_intensity": 8.0
+  },
+  "impact": {
+    "lat_deg": 20.0,
+    "lon_deg": 45.0,
+    "flash_frames": 8,
+    "shockwave_duration_frames": 72,
+    "debris_count": 800,
+    "crater_radius_uv": 0.035
+  },
+  "bloom": {
+    "threshold": 1.2,
+    "blur_passes": 4,
+    "strength": 0.6
+  },
+  "post": {
+    "exposure": 1.0,
+    "tonemap": "aces",
+    "vignette_strength": 0.4,
+    "grain_strength": 0.02
+  }
+}
