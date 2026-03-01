@@ -90,7 +90,7 @@ class RenderPipeline:
         self.fbo_bright = create_color_fbo(ctx, hw, hh, dtype="f4")
         self.fbo_blur_h = create_color_fbo(ctx, hw, hh, dtype="f4")
         self.fbo_blur_v = create_color_fbo(ctx, hw, hh, dtype="f4")
-        self.fbo_final  = create_color_fbo(ctx, W,  H,  dtype="f1")
+        self.fbo_final  = create_color_fbo(ctx, W,  H,  dtype="f4")
 
     # ------------------------------------------------------------------ #
     #  Geometry / VAOs                                                     #
@@ -210,16 +210,20 @@ class RenderPipeline:
         """
         assets = os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets", "textures")
 
-        self.tex_day      = self._tex_or_proc(assets, "earth_day.jpg",      self._gen_day,      (2048, 1024))
-        self.tex_night    = self._tex_or_proc(assets, "earth_night.jpg",     self._gen_night,    (2048, 1024))
-        self.tex_clouds   = self._tex_or_proc(assets, "earth_clouds.jpg",    self._gen_clouds,   (2048, 1024))
-        self.tex_specular = self._tex_or_proc(assets, "earth_specular.jpg",  self._gen_specular, (2048, 1024))
+        tex_size = (1024, 512)   # internal GPU texture size (keep VRAM reasonable)
+        self.tex_day      = self._tex_or_proc(assets, "earth_day.jpg",      self._gen_day,      tex_size)
+        self.tex_night    = self._tex_or_proc(assets, "earth_night.jpg",     self._gen_night,    tex_size)
+        self.tex_clouds   = self._tex_or_proc(assets, "earth_clouds.jpg",    self._gen_clouds,   tex_size)
+        self.tex_specular = self._tex_or_proc(assets, "earth_specular.jpg",  self._gen_specular, tex_size)
 
     def _tex_or_proc(self, assets_dir, filename, generator_fn, size):
         path = os.path.join(assets_dir, filename)
         if os.path.exists(path):
             from PIL import Image
-            img  = Image.open(path).convert("RGBA").resize(size)
+            Image.MAX_IMAGE_PIXELS = None   # allow large NASA textures
+            img = Image.open(path).convert("RGB")
+            img.thumbnail(size, Image.LANCZOS)   # efficient in-place downsample
+            img = img.convert("RGBA").resize(size)
             data = img.tobytes()
         else:
             data = generator_fn(size)
@@ -676,8 +680,9 @@ class RenderPipeline:
         # Read back as uint8 RGB                                          #
         # ============================================================== #
 
-        raw = self.fbo_final.read(components=3, dtype="f1")
-        img = np.frombuffer(raw, dtype=np.uint8).reshape(self.H, self.W, 3)
+        raw   = self.fbo_final.read(components=3, dtype="f4")
+        img_f = np.frombuffer(raw, dtype=np.float32).reshape(self.H, self.W, 3)
+        img   = np.clip(img_f * 255.0, 0, 255).astype(np.uint8)
         return img[::-1].copy()   # flip Y (GL origin = bottom-left)
 
     # ------------------------------------------------------------------ #

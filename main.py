@@ -176,7 +176,7 @@ def main():
     impact_f = cfg["meteor"]["impact_frame"]
 
     print(f"[meteor-short] {W}×{H} @ {fps}fps  |  frames {args.start_frame}–{end_frame}  ({n_frames} total)")
-    print(f"               Output → {out_dir}")
+    print(f"               Output -> {out_dir}")
 
     # ---- Setup ----
     ctx      = create_offscreen_context()
@@ -243,6 +243,7 @@ def main():
     print("Assemble video:")
     print(f"  ffmpeg -r {fps} -i {out_dir}/frame_%05d.png "
           f"-c:v libx264 -crf 18 -pix_fmt yuv420p output/meteor_short.mp4")
+    sys.stdout.flush()
 
 
 if __name__ == "__main__":
